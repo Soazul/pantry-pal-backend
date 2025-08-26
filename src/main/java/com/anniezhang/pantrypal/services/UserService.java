@@ -1,7 +1,5 @@
 package com.anniezhang.pantrypal.services;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.anniezhang.pantrypal.dtos.UserInfoDto;
@@ -18,19 +16,20 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
 
-    public ResponseEntity<UserDto> signup(UserInfoDto userInfo) {
-        User user = userMapper.toEntity(userInfo);
-        userRepository.save(user);
-        UserDto userDto = userMapper.toDto(user);
-        return ResponseEntity.ok(userDto);
-    }
-
-    public ResponseEntity<UserDto> signin(UserInfoDto userInfo) {
-        User user = userRepository.findByUsername(userInfo.getUsername());
-        if(user != null && userInfo.getPassword().equals(user.getPassword())) {
-            UserDto userDto = userMapper.toDto(user);
-            return ResponseEntity.ok(userDto);
+        public UserDto signup(UserInfoDto userInfoDto) {
+            if(userRepository.findByUsername(userInfoDto.getUsername()).isPresent()) {
+                throw new IllegalArgumentException("Username already exists.");
+            } 
+            User user = userMapper.toEntity(userInfoDto);
+            userRepository.save(user);
+            return userMapper.toDto(user);
         }
-        return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-    }
+
+        public UserDto signin(UserInfoDto userInfoDto) {
+            User user = userRepository.findByUsername(userInfoDto.getUsername()).orElse(null);
+            if (!userInfoDto.getPassword().equals(user.getPassword())) {
+                throw new IllegalArgumentException("Invalid credentials");
+            }
+            return userMapper.toDto(user);
+        }
 }

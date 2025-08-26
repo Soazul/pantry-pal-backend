@@ -8,11 +8,12 @@ import com.anniezhang.pantrypal.entities.PantryItem;
 
 @Mapper (componentModel= "spring")
 public interface PantryItemMapper {
-    @Mapping(source = "ingredient.ingredientCategory.name", target = "category")
+    @Mapping(source = "ingredient.aisle.name", target = "category")
+    @Mapping(source = "unit.displayName", target = "unit")
     PantryItemDto toDto(PantryItem pantryItem);
 
-    @Mapping(target = "id", ignore = true)
     @Mapping(target = "ingredient", ignore = true)
     @Mapping(target = "user", ignore = true)
+    @Mapping(target = "unit", ignore = true)
     PantryItem toEntity(PantryItemDto pantryItemInfoDto);
 }

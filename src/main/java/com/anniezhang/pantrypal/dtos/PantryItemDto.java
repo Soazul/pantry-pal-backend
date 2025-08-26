@@ -10,10 +10,9 @@ import lombok.Data;
 public class PantryItemDto {
     private Long id;
     private String name;
-    private double quantity;
+    private String quantity;
     private String unit;
     private String category;
     private LocalDate expirationDate;
     private String location;
-    // maybe pass the ingredientCategoryID for filtering
 }

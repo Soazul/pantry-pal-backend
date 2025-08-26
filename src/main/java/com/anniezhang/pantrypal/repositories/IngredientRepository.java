@@ -4,11 +4,9 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import com.anniezhang.pantrypal.entities.Aisle;
 import com.anniezhang.pantrypal.entities.Ingredient;
-import com.anniezhang.pantrypal.entities.IngredientCategory;
 
 public interface IngredientRepository extends JpaRepository<Ingredient, Long> {
-
-    Optional<Ingredient> findByNameAndIngredientCategory(String name, IngredientCategory ingredientCategory);
-
+    Optional<Ingredient> findByNameAndAisle(String name, Aisle aisle);
 }

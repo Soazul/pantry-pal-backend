@@ -1,6 +1,7 @@
 package com.anniezhang.pantrypal.controllers;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +18,7 @@ import com.anniezhang.pantrypal.dtos.PantryItemDto;
 import com.anniezhang.pantrypal.dtos.UserDto;
 import com.anniezhang.pantrypal.services.PantryItemService;
 
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpSession;
 import lombok.AllArgsConstructor;
 
@@ -32,26 +34,43 @@ public class PantryItemController {
         if (currentUser == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        return pantryItemService.getAllPantryItems(currentUser);
+        try {
+            List<PantryItemDto> pantryItemDtos = pantryItemService.getAllPantryItems(currentUser);
+            return ResponseEntity.ok(pantryItemDtos);
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
     }
 
     @PostMapping
     public ResponseEntity<PantryItemDto> createPantryItem(@RequestBody PantryItemDto pantryItemDto, HttpSession httpSession) {
         UserDto currentUser = (UserDto) httpSession.getAttribute("user");
-        if (currentUser == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        if (currentUser == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        try {
+            PantryItemDto newPantryItem = pantryItemService.createPantryItem(pantryItemDto, currentUser);
+            return ResponseEntity.ok(newPantryItem);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         }
-        return pantryItemService.createPantryItem(pantryItemDto, currentUser);
     }
-
 
     @PutMapping("/{id}")
     public ResponseEntity<PantryItemDto> updatePantryItem(@RequestBody PantryItemDto pantryItemDto, @PathVariable Long id) {
-        return pantryItemService.updatePantryItem(id, pantryItemDto);
+        try {
+            PantryItemDto updatedPantryItem = pantryItemService.updatePantryItem(id, pantryItemDto);
+            return ResponseEntity.ok(updatedPantryItem);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePantryItem(@PathVariable Long id) {
-        return pantryItemService.deletePantryItem(id);
+        try {
+            pantryItemService.deletePantryItem(id);
+            return ResponseEntity.noContent().build();
+        } catch(EntityNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }

@@ -2,11 +2,10 @@ package com.anniezhang.pantrypal.entities;
 
 import java.time.LocalDate;
 
-import com.anniezhang.pantrypal.Unit;
+import org.hibernate.type.descriptor.jdbc.SmallIntJdbcType;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -23,11 +22,14 @@ public class PantryItem {
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
+    @Column(nullable = false)
     private String name;
-    private double quantity;
-    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private float quantity;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "unit_id")
     private Unit unit;
-    @ManyToOne
+    @ManyToOne(optional = false)
     @JoinColumn(name = "ingredient_id")
     private Ingredient ingredient;
     private LocalDate expirationDate;

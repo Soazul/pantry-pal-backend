@@ -22,19 +22,25 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping("/signup")
-    public ResponseEntity<UserDto> signup(@RequestBody UserInfoDto userInfo) {
-        return userService.signup(userInfo);
+    public ResponseEntity<UserDto> signup(@RequestBody UserInfoDto userInfo, HttpSession session) {
+        try {
+            UserDto response = userService.signup(userInfo);
+            session.setAttribute("user", response);
+            return ResponseEntity.ok(response);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
     }
 
-    @PostMapping("/signin")
+    @PostMapping("/login")
     public ResponseEntity<UserDto> signin(@RequestBody UserInfoDto userInfo, HttpSession session) {
-    ResponseEntity<UserDto> response = userService.signin(userInfo);
-    if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
-        session.setAttribute("user", response.getBody());  
-        System.out.println(response.getBody());
-        return response;
-    }
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        try {
+            UserDto response = userService.signin(userInfo);
+            session.setAttribute("user", response);
+            return ResponseEntity.ok(response);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
     }
 
     @PostMapping("/signout")
@@ -43,7 +49,7 @@ public class UserController {
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping()
+    @GetMapping("/current")
     public ResponseEntity<UserDto> currentUser(HttpSession session) {
         UserDto user = (UserDto) session.getAttribute("user");
         if (user == null) {

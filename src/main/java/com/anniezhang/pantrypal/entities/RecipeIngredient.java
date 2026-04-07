@@ -1,31 +1,28 @@
 package com.anniezhang.pantrypal.entities;
 
-import java.util.Set;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import lombok.Data;
-import lombok.ToString;
 
 @Entity
 @Data
-public class Ingredient {
+public class RecipeIngredient {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(nullable = false)
+    private float quantity;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "unit_id")
+    private Unit unit;
+    @Column(nullable = false)
     private String name;
-    @ManyToOne
-    @JoinColumn(name = "aisle_id")
-    @ToString.Exclude
-    private Aisle aisle;
-    @ManyToMany(mappedBy = "ingredients")
-    @ToString.Exclude
-    private Set<Recipe> recipes;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "recipe_id")
+    private Recipe recipe;
 }

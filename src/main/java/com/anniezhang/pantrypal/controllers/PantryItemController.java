@@ -31,9 +31,7 @@ public class PantryItemController {
     @GetMapping
     public ResponseEntity<List<PantryItemDto>> getUserPantryItems(HttpSession httpSession) {
         UserDto currentUser = (UserDto) httpSession.getAttribute("user");
-        if (currentUser == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+        if (currentUser == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         try {
             List<PantryItemDto> pantryItemDtos = pantryItemService.getAllPantryItems(currentUser);
             return ResponseEntity.ok(pantryItemDtos);
@@ -69,7 +67,7 @@ public class PantryItemController {
         try {
             pantryItemService.deletePantryItem(id);
             return ResponseEntity.noContent().build();
-        } catch(EntityNotFoundException e) {
+        } catch (EntityNotFoundException e) {
             return ResponseEntity.notFound().build();
         }
     }

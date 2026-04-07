@@ -17,7 +17,7 @@ public class UserService {
     private final UserMapper userMapper;
 
         public UserDto signup(UserInfoDto userInfoDto) {
-            if(userRepository.findByUsername(userInfoDto.getUsername()).isPresent()) {
+            if (userRepository.findByUsername(userInfoDto.getUsername()).isPresent()) {
                 throw new IllegalArgumentException("Username already exists.");
             } 
             User user = userMapper.toEntity(userInfoDto);

@@ -1,7 +1,7 @@
 package com.anniezhang.pantrypal.services;
 
 import com.anniezhang.pantrypal.repositories.AisleRepository;
-import com.anniezhang.pantrypal.repositories.IngredientRepository;
+import com.anniezhang.pantrypal.repositories.PantryIngredientRepository;
 import com.anniezhang.pantrypal.repositories.PantryItemRepository;
 import com.anniezhang.pantrypal.repositories.UnitRepository;
 import com.anniezhang.pantrypal.repositories.UserRepository;
@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 import com.anniezhang.pantrypal.dtos.PantryItemDto;
 import com.anniezhang.pantrypal.dtos.UserDto;
 import com.anniezhang.pantrypal.entities.Aisle;
-import com.anniezhang.pantrypal.entities.Ingredient;
+import com.anniezhang.pantrypal.entities.PantryIngredient;
 import com.anniezhang.pantrypal.entities.PantryItem;
 import com.anniezhang.pantrypal.entities.Unit;
 import com.anniezhang.pantrypal.entities.User;
@@ -31,12 +31,12 @@ public class PantryItemService {
     private final UserRepository userRepository;
     private final PantryItemMapper pantryItemMapper;
     private final AisleRepository aisleRepository;
-    private final IngredientRepository ingredientRepository;
+    private final PantryIngredientRepository ingredientRepository;
     private final UnitRepository unitRepository;
 
-    private Ingredient findOrCreateIngredient(String name, Aisle aisle) {
+    private PantryIngredient findOrCreateIngredient(String name, Aisle aisle) {
         return ingredientRepository.findByNameAndAisle(name, aisle).orElseGet(() -> {
-            Ingredient newIngredient = new Ingredient();
+            PantryIngredient newIngredient = new PantryIngredient();
             newIngredient.setName(name);
             newIngredient.setAisle(aisle);
             return ingredientRepository.save(newIngredient);
@@ -51,10 +51,10 @@ public class PantryItemService {
 
     public PantryItemDto createPantryItem(PantryItemDto pantryItemDto, UserDto currentUser) { 
         float quantity = Float.parseFloat(pantryItemDto.getQuantity());
-        if(pantryItemDto.getName() == null ||  pantryItemDto.getName().isBlank() || quantity <= 0.0f || pantryItemDto.getUnit() == null) throw new IllegalArgumentException("Fields must not be empty.");
+        if (pantryItemDto.getName() == null ||  pantryItemDto.getName().isBlank() || quantity <= 0.0f || pantryItemDto.getUnit() == null) throw new IllegalArgumentException("Fields must not be empty.");
         User user = userRepository.findById(currentUser.getId()).orElse(null);        
         Aisle aisle = aisleRepository.findByName(pantryItemDto.getCategory()).orElseThrow (() -> new IllegalArgumentException("Fields must not be empty"));
-        Ingredient ingredient = findOrCreateIngredient(pantryItemDto.getName(), aisle);
+        PantryIngredient ingredient = findOrCreateIngredient(pantryItemDto.getName(), aisle);
         PantryItem pantryItem = pantryItemMapper.toEntity(pantryItemDto);
         pantryItem.setQuantity(quantity);
         Unit unit = unitRepository.findByDisplayName(pantryItemDto.getUnit());
@@ -67,7 +67,7 @@ public class PantryItemService {
 
     public PantryItemDto updatePantryItem(Long id, PantryItemDto pantryItemDto) {
         float quantity = Float.parseFloat(pantryItemDto.getQuantity());
-        if(pantryItemDto.getName() == null ||  pantryItemDto.getName().isBlank() || quantity <= 0.0f || pantryItemDto.getUnit() == null || pantryItemDto.getCategory() == null) throw new IllegalArgumentException("Fields must not be empty.");
+        if (pantryItemDto.getName() == null ||  pantryItemDto.getName().isBlank() || quantity <= 0.0f || pantryItemDto.getUnit() == null || pantryItemDto.getCategory() == null) throw new IllegalArgumentException("Fields must not be empty.");
         PantryItem pantryItem = pantryItemRepository.findById(id).orElse(null);
         pantryItem.setName(pantryItemDto.getName());
         pantryItem.setQuantity(quantity);
@@ -76,7 +76,7 @@ public class PantryItemService {
         pantryItem.setExpirationDate(pantryItemDto.getExpirationDate());
         pantryItem.setLocation(pantryItemDto.getLocation());
         Aisle aisle = aisleRepository.findByName(pantryItemDto.getCategory()).orElseThrow (() -> new IllegalArgumentException("Fields must not be empty"));
-        Ingredient ingredient = findOrCreateIngredient(pantryItemDto.getName(), aisle);
+        PantryIngredient ingredient = findOrCreateIngredient(pantryItemDto.getName(), aisle);
         pantryItem.setIngredient(ingredient);
         pantryItemRepository.save(pantryItem);
         return pantryItemMapper.toDto(pantryItem);

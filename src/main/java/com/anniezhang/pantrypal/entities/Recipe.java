@@ -1,17 +1,20 @@
 package com.anniezhang.pantrypal.entities;
 
-import java.time.Duration;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import lombok.Data;
 
 @Entity
@@ -20,26 +23,28 @@ public class Recipe {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
     @Column(nullable = false)
     private String name;
-    private String description;
-    private Duration prepTime;
-    private Duration cookTime;
-    private int difficult;
-    @ManyToMany
-    @JoinTable(name = "recipe_ingredient", joinColumns = @JoinColumn(name = "recipe_id"), inverseJoinColumns = @JoinColumn(name = "ingredient_id"))
-    private Set<Ingredient> ingredients = new HashSet<>();
-    private String instructions;
-    @ManyToMany
-    @JoinTable(name = "recipe_allergy_restriction", joinColumns = @JoinColumn(name = "recipe_id"), inverseJoinColumns = @JoinColumn(name = "allergy_restriction_id"))
-    private Set<AllergyRestriction> allergyRestrictions = new HashSet<>();
-    @ManyToMany
-    @JoinTable(name = "recipe_diet_restriction", joinColumns = @JoinColumn(name = "recipe_id"), inverseJoinColumns = @JoinColumn(name = "diet_restriction_id"))
-    private Set<DietRestriction> dietRestrictions = new HashSet<>();
-    @ManyToMany
-    @JoinTable(name = "recipe_cuisine", joinColumns = @JoinColumn(name = "recipe_id"), inverseJoinColumns = @JoinColumn(name = "cuisine_id"))
-    private Set<Cuisine> cuisines = new HashSet<>();
-    @ManyToMany
-    @JoinTable(name = "recipe_meal_type", joinColumns = @JoinColumn(name = "recipe_id"), inverseJoinColumns = @JoinColumn(name = "meal_type_id"))
-    private Set<MealType> mealTypes  = new HashSet<>();
+    private int servings;
+    private int prepTime;
+    private int cookTime;
+    private String timeUnit;
+    @ElementCollection
+    @JoinTable(name = "recipe_cuisine", joinColumns = @JoinColumn(name = "recipe_id"))
+    @Column(name="cuisine_id")
+    private List<Long> cuisines = new ArrayList<>();
+    @ElementCollection
+    @JoinTable(name = "recipe_diet", joinColumns = @JoinColumn(name = "recipe_id"))
+    @Column(name="diet_id")
+    private List<Long> diets = new ArrayList<>();
+    @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL)
+    private List<RecipeIngredient> ingredients = new ArrayList<>();
+    @ElementCollection
+    @CollectionTable(name = "recipe_directions", joinColumns = @JoinColumn(name = "recipe_id"))
+    @Column(name = "direction", columnDefinition = "TEXT")
+    private List<String> directions = new ArrayList<>();
+    private boolean liked;
 }

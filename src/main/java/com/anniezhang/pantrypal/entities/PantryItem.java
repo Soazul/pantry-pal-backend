@@ -2,8 +2,6 @@ package com.anniezhang.pantrypal.entities;
 
 import java.time.LocalDate;
 
-import org.hibernate.type.descriptor.jdbc.SmallIntJdbcType;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -31,7 +29,7 @@ public class PantryItem {
     private Unit unit;
     @ManyToOne(optional = false)
     @JoinColumn(name = "ingredient_id")
-    private Ingredient ingredient;
+    private PantryIngredient ingredient;
     private LocalDate expirationDate;
     private String location;
 }

@@ -1,25 +1,23 @@
 package com.anniezhang.pantrypal;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
 import com.anniezhang.pantrypal.entities.Aisle;
 import com.anniezhang.pantrypal.entities.AllergyRestriction;
 import com.anniezhang.pantrypal.entities.Cuisine;
-import com.anniezhang.pantrypal.entities.DietRestriction;
+import com.anniezhang.pantrypal.entities.Diet;
 import com.anniezhang.pantrypal.entities.IngredientCategory;
 import com.anniezhang.pantrypal.entities.MealType;
 import com.anniezhang.pantrypal.entities.Unit;
 import com.anniezhang.pantrypal.repositories.AisleRepository;
 import com.anniezhang.pantrypal.repositories.AllergyRestrictionRepository;
 import com.anniezhang.pantrypal.repositories.CuisineRepository;
-import com.anniezhang.pantrypal.repositories.DietRestrictionRepository;
+import com.anniezhang.pantrypal.repositories.DietRepository;
 import com.anniezhang.pantrypal.repositories.IngredientCategoryRepository;
 import com.anniezhang.pantrypal.repositories.MealTypeRepository;
 import com.anniezhang.pantrypal.repositories.UnitRepository;
@@ -36,7 +34,7 @@ public class DataLoader {
     private final CuisineRepository cuisineRepository;
     private final MealTypeRepository mealTypeRepository;
     private final AllergyRestrictionRepository allergyRestrictionRepository;
-    private final DietRestrictionRepository dietRestrictionRepository;
+    private final DietRepository dietRestrictionRepository;
 
     @PostConstruct
     public void loadUnits() {
@@ -158,7 +156,7 @@ public class DataLoader {
         );
 
         mealTypes.forEach((name) -> {
-            if(mealTypeRepository.findByName(name) == null) {
+            if (mealTypeRepository.findByName(name) == null) {
                 mealTypeRepository.save(new MealType(null, name));
             }
         });
@@ -174,7 +172,7 @@ public class DataLoader {
         );
 
         allergies.forEach((name) -> {
-            if(allergyRestrictionRepository.findByName(name) == null) {
+            if (allergyRestrictionRepository.findByName(name) == null) {
                 allergyRestrictionRepository.save(new AllergyRestriction(null, name));
             }
         });
@@ -190,8 +188,8 @@ public class DataLoader {
         );
 
         diets.forEach((name) -> {
-           if(dietRestrictionRepository.findByName(name) == null) {
-            dietRestrictionRepository.save(new DietRestriction(null, name));
+           if (dietRestrictionRepository.findByName(name) == null) {
+            dietRestrictionRepository.save(new Diet(null, name));
            } 
         });
     }
